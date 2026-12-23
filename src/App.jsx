@@ -371,12 +371,26 @@ export default function App() {
       .single();
     if (!room) return alert("Room not found!");
 
-    await supabase
+    const { data: existingTeams } = await supabase
       .from("room_teams")
-      .update({ owner_name: playerName })
-      .eq("room_code", code)
-      .eq("team_code", myTeamCode)
-      .is("owner_name", null);
+      .select("*")
+      .eq("room_code", code);
+
+    const preferred = (existingTeams || []).find(
+      (t) => t.team_code === myTeamCode && !t.owner_name
+    );
+    const firstOpen = (existingTeams || []).find((t) => !t.owner_name);
+    const assignedTeam = preferred ? preferred.team_code : firstOpen?.team_code || null;
+
+    if (assignedTeam) {
+      await supabase
+        .from("room_teams")
+        .update({ owner_name: playerName })
+        .eq("room_code", code)
+        .eq("team_code", assignedTeam)
+        .is("owner_name", null);
+      setMyTeamCode(assignedTeam);
+    }
 
     const { data: teams } = await supabase
       .from("room_teams")
