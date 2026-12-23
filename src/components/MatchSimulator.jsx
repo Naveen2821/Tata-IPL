@@ -34,9 +34,16 @@ export default function MatchSimulator({ roomTeams, seasonMode = "SHORT", onRest
 
   const runLeague = () => {
     const matches = [];
-    for (let i = 0; i < roomTeams.length; i++) {
-      for (let j = i + 1; j < roomTeams.length; j++) {
-        matches.push(simulateMatch(roomTeams[i], roomTeams[j]));
+    const rounds = seasonMode === "FULL" ? 2 : 1;
+    for (let r = 0; r < rounds; r++) {
+      for (let i = 0; i < roomTeams.length; i++) {
+        for (let j = i + 1; j < roomTeams.length; j++) {
+          matches.push(
+            r === 0
+              ? simulateMatch(roomTeams[i], roomTeams[j])
+              : simulateMatch(roomTeams[j], roomTeams[i])
+          );
+        }
       }
     }
     setResults(matches);

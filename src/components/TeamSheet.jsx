@@ -777,18 +777,48 @@ export default function TeamSheet({
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <button
-                onClick={() => onStartSeason(seasonMode)}
-                className="flex-1 sm:flex-none liquid-pill-blue flex items-center justify-center gap-2 text-sm font-black px-8 py-3.5 rounded-full text-white cursor-pointer"
-              >
-                <Trophy size={16} /> PLAY THE SEASON
-              </button>
-              <button
-                onClick={() => onStartSeason("SHORT")}
-                className="liquid-pill flex items-center justify-center gap-1.5 text-xs font-bold px-5 py-3.5 rounded-full cursor-pointer"
-              >
-                <Zap size={14} /> SKIP TO THE FINAL RESULTS
-              </button>
+              {(() => {
+                const humanTeams = roomTeams.filter((t) => t.owner_name);
+                const myReady = Boolean(readyTeams[myTeamCode]);
+                const readyCount = humanTeams.filter((t) => readyTeams[t.team_code]).length;
+                const allReady = humanTeams.length > 0 && readyCount === humanTeams.length;
+
+                return (
+                  <div className="flex flex-wrap items-center gap-3 w-full">
+                    <button
+                      onClick={() => onToggleReady?.(myTeamCode, !myReady)}
+                      className={`text-xs font-black px-5 py-3 rounded-full cursor-pointer transition ${
+                        myReady
+                          ? "bg-emerald-500 text-black"
+                          : "liquid-pill text-white"
+                      }`}
+                    >
+                      {myReady ? "READY ✓" : "I'M READY"}
+                    </button>
+                    <span className="text-xs text-white/70 font-semibold">
+                      {readyCount}/{humanTeams.length || 1} Ready
+                    </span>
+                    {isHost && (
+                      <button
+                        disabled={!allReady}
+                        onClick={() => onStartSeason(seasonMode)}
+                        className="flex-1 sm:flex-none liquid-pill-blue flex items-center justify-center gap-2 text-sm font-black px-8 py-3.5 rounded-full text-white cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                      >
+                        <Trophy size={16} /> PLAY THE SEASON
+                      </button>
+                    )}
+                    {isHost && (
+                      <button
+                        disabled={!allReady}
+                        onClick={() => onStartSeason("SHORT")}
+                        className="liquid-pill flex items-center justify-center gap-1.5 text-xs font-bold px-5 py-3.5 rounded-full cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                      >
+                        <Zap size={14} /> SKIP TO THE FINAL RESULTS
+                      </button>
+                    )}
+                  </div>
+                );
+              })()}
               <button
                 onClick={() => setStep(2)}
                 className="text-xs text-white/60 hover:text-white px-3 py-2 cursor-pointer"
