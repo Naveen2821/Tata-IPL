@@ -727,6 +727,19 @@ export default function App() {
     );
 
     if (accept) {
+      const fromList = offer.fromPlayers?.length
+        ? offer.fromPlayers
+        : offer.fromPlayer
+        ? [offer.fromPlayer]
+        : [];
+      const toList = offer.toPlayers?.length
+        ? offer.toPlayers
+        : offer.toPlayer
+        ? [offer.toPlayer]
+        : [];
+      const fromIds = new Set(fromList.map((p) => String(p.id)));
+      const toIds = new Set(toList.map((p) => String(p.id)));
+
       const updatedTeams = roomTeams.map((t) => {
         if (t.team_code === offer.fromTeam) {
           return {
@@ -735,8 +748,8 @@ export default function App() {
               (t.purse_remaining - offer.cashFromSender).toFixed(2)
             ),
             squad: [
-              ...(t.squad || []).filter((p) => p.id !== offer.fromPlayer.id),
-              offer.toPlayer,
+              ...(t.squad || []).filter((p) => !fromIds.has(String(p.id))),
+              ...toList,
             ],
           };
         }
@@ -747,8 +760,8 @@ export default function App() {
               (t.purse_remaining + offer.cashFromSender).toFixed(2)
             ),
             squad: [
-              ...(t.squad || []).filter((p) => p.id !== offer.toPlayer.id),
-              offer.fromPlayer,
+              ...(t.squad || []).filter((p) => !toIds.has(String(p.id))),
+              ...fromList,
             ],
           };
         }
