@@ -50,6 +50,8 @@ export default function App() {
   const [hostName, setHostName] = useState("");
   const [status, setStatus] = useState("LOBBY"); // LOBBY | PROFILE | AUCTION | TEAM_SHEET | SEASON
   const [isPaused, setIsPaused] = useState(false);
+  const [seasonMode, setSeasonMode] = useState("SHORT");
+  const [readyTeams, setReadyTeams] = useState({});
   const [roomTeams, setRoomTeams] = useState([]);
   const [publicRooms, setPublicRooms] = useState([]);
   const [rules, setRules] = useState(DEFAULT_RULES);
@@ -226,6 +228,10 @@ export default function App() {
       .on("broadcast", { event: "trade_offer" }, ({ payload }) => {
         if (payload) setTradeOffers((prev) => [payload, ...prev]);
       })
+      .on("broadcast", { event: "ready_update" }, ({ payload }) => {
+        if (!payload?.teamCode) return;
+        setReadyTeams((prev) => ({ ...prev, [payload.teamCode]: payload.ready }));
+      })
       .on("broadcast", { event: "trade_update" }, ({ payload }) => {
         if (!payload) return;
         setTradeOffers((prev) =>
@@ -272,6 +278,17 @@ export default function App() {
         type: "broadcast",
         event: "pause",
         payload: { isPaused: nextPaused, bidEndsAt: newEnd },
+      });
+    }
+  };
+
+  const handleToggleReady = (teamCode, ready) => {
+    setReadyTeams((prev) => ({ ...prev, [teamCode]: ready }));
+    if (isSupabaseConfigured && roomCode) {
+      supabase.channel(`room-${roomCode}`).send({
+        type: "broadcast",
+        event: "ready_update",
+        payload: { teamCode, ready },
       });
     }
   };
@@ -911,6 +928,7 @@ export default function App() {
     return (
       <MatchSimulator
         roomTeams={roomTeams}
+        seasonMode={seasonMode}
         onRestart={() => {
           setRoomCode("");
           setStatus("LOBBY");

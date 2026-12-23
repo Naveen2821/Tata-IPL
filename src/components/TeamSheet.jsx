@@ -64,6 +64,8 @@ export default function TeamSheet({
   onRespondTradeOffer,
   onCloseTradeWindow,
   onPickUnsold,
+  readyTeams = {},
+  onToggleReady,
   onStartSeason,
 }) {
   const [step, setStep] = useState(1); // 1: Your Squad | 2: Improve It (Trades) | 3: Captain & Play
@@ -753,8 +755,8 @@ export default function TeamSheet({
                 </h3>
                 <p className="text-xs text-white/65 mt-0.5">
                   {seasonMode === "FULL"
-                    ? "Each team plays every other team twice, home and away, then playoffs."
-                    : "Quick single round-robin league followed by the finals."}
+                    ? "Full Season: 18 matches per team (home and away), then playoffs."
+                    : "Short Season: 9 matches per team (single round-robin), then finals."}
                 </p>
               </div>
               <div className="inline-flex liquid-glass p-1 rounded-full">

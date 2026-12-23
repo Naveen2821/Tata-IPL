@@ -29,7 +29,7 @@ function simulateMatch(teamA, teamB) {
   };
 }
 
-export default function MatchSimulator({ roomTeams, onRestart }) {
+export default function MatchSimulator({ roomTeams, seasonMode = "SHORT", onRestart }) {
   const [results, setResults] = useState([]);
 
   const runLeague = () => {
