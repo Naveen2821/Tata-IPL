@@ -78,9 +78,10 @@ export default function TeamSheet({
   const [targetTeamCode, setTargetTeamCode] = useState(
     () => TEAMS.find((t) => t.code !== myTeamCode)?.code || "MI"
   );
-  const [myOfferPlayerId, setMyOfferPlayerId] = useState("");
-  const [wantPlayerId, setWantPlayerId] = useState("");
-  const [tradeCashDiff, setTradeCashDiff] = useState(0); // + means I pay cash, - means they pay
+  const [myOfferIds, setMyOfferIds] = useState([]);
+  const [wantIds, setWantIds] = useState([]);
+  const [addMoneyLakhs, setAddMoneyLakhs] = useState(0);
+  const [askMoneyLakhs, setAskMoneyLakhs] = useState(0);
   const [tradeSecondsLeft, setTradeSecondsLeft] = useState(0);
 
   const myTeam = roomTeams.find((t) => t.team_code === myTeamCode);
@@ -566,87 +567,167 @@ export default function TeamSheet({
             {tradeOpen ? (
               <div className="grid lg:grid-cols-12 gap-5">
                 {/* Propose Trade Form */}
-                <form
+                                <form
                   onSubmit={handleSubmitTrade}
-                  className="lg:col-span-7 bg-white/[0.04] border border-white/10 rounded-2xl p-4 space-y-3"
+                  className="lg:col-span-7 bg-white/[0.04] border border-white/10 rounded-2xl p-4 space-y-4"
                 >
                   <p className="text-xs font-black uppercase tracking-wider">
-                    Propose a Trade
+                    Make a Trade
                   </p>
 
-                  <div className="grid sm:grid-cols-2 gap-3 text-xs">
-                    <label className="space-y-1">
-                      <span className="text-white/60">Trade with team</span>
-                      <select
-                        value={targetTeamCode}
-                        onChange={(e) => {
-                          setTargetTeamCode(e.target.value);
-                          setWantPlayerId("");
-                        }}
-                        className="w-full bg-[#1c1c1e] border border-white/15 rounded-xl px-3 py-2 outline-none"
-                      >
-                        {TEAMS.filter((t) => t.code !== myTeamCode).map((t) => (
-                          <option key={t.code} value={t.code}>
-                            {t.code} — {t.name}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-
-                    <label className="space-y-1">
-                      <span className="text-white/60">
-                        Extra cash (₹ Cr, you pay)
-                      </span>
-                      <input
-                        type="number"
-                        step="0.5"
-                        value={tradeCashDiff}
-                        onChange={(e) => setTradeCashDiff(e.target.value)}
-                        className="w-full bg-[#1c1c1e] border border-white/15 rounded-xl px-3 py-2 outline-none"
-                      />
-                    </label>
-
-                    <label className="space-y-1">
-                      <span className="text-white/60">You give ({myTeamCode})</span>
-                      <select
-                        value={myOfferPlayerId}
-                        onChange={(e) => setMyOfferPlayerId(e.target.value)}
-                        className="w-full bg-[#1c1c1e] border border-white/15 rounded-xl px-3 py-2 outline-none"
-                      >
-                        <option value="">Select your player...</option>
-                        {mySquad.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.name} ({p.role} · ₹{Number(p.soldPrice || 0).toFixed(1)}Cr)
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-
-                    <label className="space-y-1">
-                      <span className="text-white/60">
-                        You get ({targetTeamCode})
-                      </span>
-                      <select
-                        value={wantPlayerId}
-                        onChange={(e) => setWantPlayerId(e.target.value)}
-                        className="w-full bg-[#1c1c1e] border border-white/15 rounded-xl px-3 py-2 outline-none"
-                      >
-                        <option value="">Select target player...</option>
-                        {targetSquad.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.name} ({p.role} · ₹{Number(p.soldPrice || 0).toFixed(1)}Cr)
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                  {/* Team selector tabs */}
+                  <div className="flex flex-wrap gap-1.5">
+                    {TEAMS.filter((t) => t.code !== myTeamCode).map((t) => {
+                      const rt = roomTeams.find((r) => r.team_code === t.code);
+                      const active = targetTeamCode === t.code;
+                      return (
+                        <button
+                          key={t.code}
+                          type="button"
+                          onClick={() => {
+                            setTargetTeamCode(t.code);
+                            setWantIds([]);
+                          }}
+                          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
+                            active
+                              ? "bg-yellow-500/20 border-yellow-400 text-white"
+                              : "bg-white/[0.03] border-white/10 text-white/70 hover:text-white"
+                          }`}
+                        >
+                          <span
+                            className="px-1.5 py-0.5 rounded text-[10px] font-black text-white"
+                            style={{ backgroundColor: t.color || "#334155" }}
+                          >
+                            {t.code}
+                          </span>
+                          <span className="truncate max-w-[80px]">
+                            {rt?.owner_name || "AI manager"}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
+
+                  {/* Two-column unlimited checkbox lists */}
+                  <div className="grid sm:grid-cols-2 gap-3 text-xs">
+                    {/* You give */}
+                    <div className="bg-black/30 border border-white/10 rounded-xl p-3 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold text-white">You give ({selectedMyPlayers.length})</span>
+                        <span className="text-[10px] text-white/55">
+                          {mySquad.length} players · ₹{Number(myTeam?.purse_remaining || 0).toFixed(2)} Cr left
+                        </span>
+                      </div>
+                      <div className="max-h-56 overflow-y-auto space-y-1 pr-1">
+                        {mySquad.map((p) => {
+                          const checked = myOfferIds.includes(String(p.id));
+                          return (
+                            <label
+                              key={p.id}
+                              className={`flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg cursor-pointer transition ${
+                                checked ? "bg-yellow-500/20 border border-yellow-400/50" : "hover:bg-white/5 border border-transparent"
+                              }`}
+                            >
+                              <div className="flex items-center gap-2 min-w-0">
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={() => toggleOfferId(p.id)}
+                                  className="accent-yellow-400"
+                                />
+                                <span className="truncate font-semibold">
+                                  {p.name}
+                                  {isOS(p) && (
+                                    <span className="ml-1 text-[9px] text-sky-300 font-black">OS</span>
+                                  )}
+                                </span>
+                              </div>
+                              <span className="text-[10px] font-mono text-yellow-300 shrink-0">
+                                {p.rating || p.bat || ""} ₹{Number(p.price || 0).toFixed(1)}Cr
+                              </span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                      <label className="block pt-1 space-y-1">
+                        <span className="text-[10px] text-white/60">Add money (in lakhs, 100 = ₹1 Cr)</span>
+                        <input
+                          type="number"
+                          min="0"
+                          step="10"
+                          value={addMoneyLakhs}
+                          onChange={(e) => setAddMoneyLakhs(e.target.value)}
+                          className="w-full bg-[#1c1c1e] border border-white/15 rounded-lg px-2.5 py-1.5 outline-none text-xs"
+                        />
+                      </label>
+                    </div>
+
+                    {/* You get */}
+                    <div className="bg-black/30 border border-white/10 rounded-xl p-3 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold text-white">You get from {targetTeamCode} ({selectedWantPlayers.length})</span>
+                        <span className="text-[10px] text-white/55">
+                          {targetSquad.length} players · ₹{Number(targetTeam?.purse_remaining || 0).toFixed(2)} Cr left
+                        </span>
+                      </div>
+                      <div className="max-h-56 overflow-y-auto space-y-1 pr-1">
+                        {targetSquad.map((p) => {
+                          const checked = wantIds.includes(String(p.id));
+                          return (
+                            <label
+                              key={p.id}
+                              className={`flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg cursor-pointer transition ${
+                                checked ? "bg-yellow-500/20 border border-yellow-400/50" : "hover:bg-white/5 border border-transparent"
+                              }`}
+                            >
+                              <div className="flex items-center gap-2 min-w-0">
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={() => toggleWantId(p.id)}
+                                  className="accent-yellow-400"
+                                />
+                                <span className="truncate font-semibold">
+                                  {p.name}
+                                  {isOS(p) && (
+                                    <span className="ml-1 text-[9px] text-sky-300 font-black">OS</span>
+                                  )}
+                                </span>
+                              </div>
+                              <span className="text-[10px] font-mono text-yellow-300 shrink-0">
+                                {p.rating || p.bat || ""} ₹{Number(p.price || 0).toFixed(1)}Cr
+                              </span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                      <label className="block pt-1 space-y-1">
+                        <span className="text-[10px] text-white/60">Ask for money (in lakhs, 100 = ₹1 Cr)</span>
+                        <input
+                          type="number"
+                          min="0"
+                          step="10"
+                          value={askMoneyLakhs}
+                          onChange={(e) => setAskMoneyLakhs(e.target.value)}
+                          className="w-full bg-[#1c1c1e] border border-white/15 rounded-lg px-2.5 py-1.5 outline-none text-xs"
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  {osWarning && (
+                    <p className="text-xs font-semibold text-red-400">{osWarning}</p>
+                  )}
 
                   <button
                     type="submit"
-                    disabled={!myOfferPlayerId || !wantPlayerId}
+                    disabled={
+                      (!selectedMyPlayers.length && !selectedWantPlayers.length) ||
+                      Boolean(osWarning)
+                    }
                     className="liquid-pill-blue w-full py-2.5 rounded-xl text-xs font-black uppercase tracking-wider text-white disabled:opacity-40 cursor-pointer"
                   >
-                    Send Trade Offer
+                    Send Trade Offer to {targetTeamCode}
                   </button>
                 </form>
 
