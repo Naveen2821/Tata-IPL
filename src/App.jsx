@@ -870,6 +870,7 @@ export default function App() {
         onSendChat={handleSendChat}
         onPlaceBid={handlePlaceBid}
         onFinalizeLot={handleFinalizeLot}
+        onUpdateRules={handleUpdateRules}
         onSkipToTeamSheet={async () => {
           setStatus("TEAM_SHEET");
           if (isSupabaseConfigured && roomCode) {
