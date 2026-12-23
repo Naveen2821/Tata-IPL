@@ -513,12 +513,12 @@ export default function AuctionRoom({
                 )}
               </button>
             )}
-            <button
+            {isHost && (<button
               onClick={onSkipToTeamSheet}
               className="liquid-pill text-[11px] font-semibold px-3 py-1.5 rounded-full text-red-300 cursor-pointer"
             >
               END
-            </button>
+            </button>)}
             <button
               onClick={handleSave}
               className="liquid-pill hidden sm:flex items-center gap-1 text-[11px] font-semibold px-3 py-1.5 rounded-full cursor-pointer"
@@ -729,6 +729,27 @@ export default function AuctionRoom({
                 >
                   <Timer size={13} /> {soldOverlay ? "0s" : `${secondsLeft}s`}
                 </div>
+                {isHost && (
+                  <div className="flex items-center gap-1 ml-1">
+                    {[10, 15, 20, 30].map((sec) => (
+                      <button
+                        key={sec}
+                        type="button"
+                        onClick={() => {
+                          rules.bidClock = sec;
+                          setSecondsLeft(sec);
+                        }}
+                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-full cursor-pointer transition ${
+                          (rules.bidClock || 10) === sec
+                            ? "bg-yellow-500 text-black"
+                            : "liquid-pill text-white/70 hover:text-white"
+                        }`}
+                      >
+                        {sec}s
+                      </button>
+                    ))}
+                  </div>
+                )}
                 {bidderInfo && (
                   <p
                     className="text-xs font-bold"
@@ -819,12 +840,12 @@ export default function AuctionRoom({
                   >
                     <FastForward size={12} /> FAST FORWARD
                   </button>
-                  <button
+                  {isHost && (<button
                     onClick={onSkipToTeamSheet}
                     className="liquid-pill flex items-center gap-1 text-[11px] font-semibold px-3.5 py-1.5 rounded-full text-[#5ac8fa] cursor-pointer"
                   >
                     <SkipForward size={12} /> SKIP TO THE END
-                  </button>
+                  </button>)}
                 </div>
               </div>
 
