@@ -8,13 +8,20 @@ export default function HomeLobby({ user, roomCode, onEnterAuction }) {
   const [claimingTeam, setClaimingTeam] = useState(null);
   const [errorMsg, setErrorMsg] = useState("");
 
-  // Load current team claims for this room
+  // Use the user's display name or email prefix as owner_name
+  const myName =
+    user?.user_metadata?.full_name ||
+    user?.user_metadata?.name ||
+    user?.email?.split("@")[0] ||
+    "Player";
+
   const fetchRoomTeams = async () => {
     if (!roomCode) return;
     const { data, error } = await supabase
       .from("room_teams")
-      .select("room_code, team_code, user_id")
-      .eq("room_code", roomCode);
+      .select("id, room_code, team_code, owner_name, purse_remaining")
+      .eq("room_code", roomCode)
+      .order("id", { ascending: true });
 
     if (error) {
       setErrorMsg(error.message);
@@ -27,7 +34,6 @@ export default function HomeLobby({ user, roomCode, onEnterAuction }) {
   useEffect(() => {
     fetchRoomTeams();
 
-    // Subscribe to real-time changes in room_teams for this room
     const channel = supabase
       .channel(`room_teams:${roomCode}`)
       .on(
@@ -49,56 +55,64 @@ export default function HomeLobby({ user, roomCode, onEnterAuction }) {
     };
   }, [roomCode]);
 
-  // Map team_code -> user_id for fast lookup
+  // Map team_code -> owner_name
   const takenMap = roomTeams.reduce((acc, row) => {
-    acc[row.team_code] = row.user_id;
+    acc[row.team_code] = row.owner_name;
     return acc;
   }, {});
 
-  const myClaim = roomTeams.find((row) => row.user_id === user?.id);
+  const myClaim = roomTeams.find(
+    (row) => row.owner_name && row.owner_name === myName
+  );
 
   const handleSelectTeam = async (teamCode) => {
-    if (!user?.id || !roomCode) return;
+    if (!roomCode) return;
     setErrorMsg("");
     setClaimingTeam(teamCode);
 
-    // Prevent switching if already taken by someone else
     const existingOwner = takenMap[teamCode];
-    if (existingOwner && existingOwner !== user.id) {
-      setErrorMsg("That team is already taken by another player.");
+
+    // Already owned by someone else
+    if (existingOwner && existingOwner !== myName) {
+      setErrorMsg(`${teamCode} is already taken by ${existingOwner}.`);
       setClaimingTeam(null);
       return;
     }
 
-    // If user already owns this team, just enter the auction
-    if (existingOwner === user.id) {
+    // Already owned by me -> enter auction
+    if (existingOwner === myName) {
       setClaimingTeam(null);
       onEnterAuction?.(teamCode);
       return;
     }
 
-    // If user previously picked a different team in this room, release it first
+    // Release any previous team I claimed in this room
     if (myClaim && myClaim.team_code !== teamCode) {
       await supabase
         .from("room_teams")
-        .delete()
+        .update({ owner_name: null })
         .eq("room_code", roomCode)
-        .eq("user_id", user.id);
+        .eq("owner_name", myName);
     }
 
-    const { error } = await supabase.from("room_teams").insert({
-      room_code: roomCode,
-      team_code: teamCode,
-      user_id: user.id,
-    });
+    // Atomically claim the team ONLY if owner_name is still NULL
+    const { data, error } = await supabase
+      .from("room_teams")
+      .update({ owner_name: myName })
+      .eq("room_code", roomCode)
+      .eq("team_code", teamCode)
+      .is("owner_name", null)
+      .select();
 
     if (error) {
-      if (error.code === "23505") {
-        setErrorMsg("That team was just taken by another player! Pick another franchise.");
-        await fetchRoomTeams();
-      } else {
-        setErrorMsg(error.message);
-      }
+      setErrorMsg(error.message);
+      setClaimingTeam(null);
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      setErrorMsg(`${teamCode} was just taken by another player!`);
+      await fetchRoomTeams();
       setClaimingTeam(null);
       return;
     }
@@ -140,9 +154,9 @@ export default function HomeLobby({ user, roomCode, onEnterAuction }) {
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
         {IPL_TEAMS.map((team) => {
           const teamCode = team.code || team.shortName || team.id;
-          const ownerId = takenMap[teamCode];
-          const isTakenByOther = Boolean(ownerId && ownerId !== user?.id);
-          const isMine = ownerId === user?.id;
+          const ownerName = takenMap[teamCode];
+          const isTakenByOther = Boolean(ownerName && ownerName !== myName);
+          const isMine = ownerName === myName;
           const isBusy = claimingTeam === teamCode;
 
           return (
@@ -163,7 +177,7 @@ export default function HomeLobby({ user, roomCode, onEnterAuction }) {
 
               {isTakenByOther && (
                 <span className="mt-2 inline-block px-2 py-0.5 text-xs rounded bg-red-600/80 text-white">
-                  Taken
+                  Taken ({ownerName})
                 </span>
               )}
               {isMine && (
