@@ -47,6 +47,7 @@ export default function App() {
   const [myTeamCode, setMyTeamCode] = useState("CSK");
   const [roomCode, setRoomCode] = useState("");
   const [isHost, setIsHost] = useState(false);
+  const [hostName, setHostName] = useState("");
   const [status, setStatus] = useState("LOBBY"); // LOBBY | PROFILE | AUCTION | TEAM_SHEET | SEASON
   const [isPaused, setIsPaused] = useState(false);
   const [roomTeams, setRoomTeams] = useState([]);
@@ -343,6 +344,7 @@ export default function App() {
     setRoomTeams(initialTeams);
     setRoomCode(code);
     setIsHost(true);
+    setHostName(playerName);
     setIsPaused(false);
     setSoldCount(0);
     setSoldOverlay(null);
@@ -399,6 +401,7 @@ export default function App() {
     setRoomTeams(teams || []);
     setRoomCode(code);
     setIsHost(room.host_name === playerName);
+    setHostName(room.host_name || "");
     setStatus(room.status);
     setPlayerIdx(room.current_player_idx);
     setCurrentBid(Number(room.current_bid));
@@ -867,7 +870,15 @@ export default function App() {
         onSendChat={handleSendChat}
         onPlaceBid={handlePlaceBid}
         onFinalizeLot={handleFinalizeLot}
-        onSkipToTeamSheet={() => setStatus("TEAM_SHEET")}
+        onSkipToTeamSheet={async () => {
+          setStatus("TEAM_SHEET");
+          if (isSupabaseConfigured && roomCode) {
+            await supabase
+              .from("auction_rooms")
+              .update({ status: "TEAM_SHEET" })
+              .eq("room_code", roomCode);
+          }
+        }}
       />
     );
   }
@@ -910,6 +921,7 @@ export default function App() {
   return (
     <HomeLobby
       playerName={playerName}
+      hostName={hostName}
       setPlayerName={setPlayerName}
       myTeamCode={myTeamCode}
       setMyTeamCode={setMyTeamCode}

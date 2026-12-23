@@ -45,6 +45,7 @@ function GoogleIcon() {
 }
 
 export default function HomeLobby({
+  hostName,
   playerName,
   setPlayerName,
   myTeamCode,
@@ -253,7 +254,7 @@ export default function HomeLobby({
                             : "bg-white/10 text-white/60"
                         }`}
                       >
-                        {isMine ? "You" : takenByOther ? entry.owner_name : "Open"}
+                        {isMine ? "You" : takenByOther ? `${entry.owner_name}${hostName && entry.owner_name === hostName ? " (Host)" : ""}` : "Open"}
                       </span>
                     </button>
                   );
@@ -421,7 +422,7 @@ export default function HomeLobby({
                               className="w-2 h-2 rounded-full"
                               style={{ backgroundColor: info?.color }}
                             />
-                            {rt.owner_name}
+                            {rt.owner_name}{hostName && rt.owner_name === hostName && (<span className="ml-1 text-yellow-400 font-semibold">(Host)</span>)}
                             {rt.owner_name === playerName && (
                               <span className="text-white/50">(you)</span>
                             )}
