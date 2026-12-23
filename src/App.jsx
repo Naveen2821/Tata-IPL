@@ -310,7 +310,8 @@ export default function App() {
         .from("room_teams")
         .update({ owner_name: null })
         .eq("room_code", roomCode)
-        .eq("team_code", oldCode);
+        .eq("team_code", oldCode)
+        .eq("owner_name", playerName);
       await supabase
         .from("room_teams")
         .update({ owner_name: playerName })
