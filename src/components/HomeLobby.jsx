@@ -26,7 +26,7 @@ export default function HomeLobby({ user, roomCode, onEnterAuction }) {
     "Player";
 
   const fetchRoomTeams = async () => {
-    if (!roomCode) return;
+    if (!roomCode) { setLoading(false); setErrorMsg("No room code found. Open a valid room invite link."); return; }
     const { data, error } = await supabase
       .from("room_teams")
       .select("id, room_code, team_code, owner_name, purse_remaining")
@@ -76,7 +76,7 @@ export default function HomeLobby({ user, roomCode, onEnterAuction }) {
   );
 
   const handleSelectTeam = async (teamCode) => {
-    if (!roomCode) return;
+    if (!roomCode) { setLoading(false); setErrorMsg("No room code found. Open a valid room invite link."); return; }
     setErrorMsg("");
     setClaimingTeam(teamCode);
 
