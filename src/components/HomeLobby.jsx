@@ -1,7 +1,17 @@
 import React, { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
-import { IPL_TEAMS } from "../data/iplData";
-
+const IPL_TEAMS = [
+  { code: "CSK", name: "Chennai Super Kings" },
+  { code: "MI", name: "Mumbai Indians" },
+  { code: "RCB", name: "Royal Challengers Bengaluru" },
+  { code: "KKR", name: "Kolkata Knight Riders" },
+  { code: "SRH", name: "Sunrisers Hyderabad" },
+  { code: "RR", name: "Rajasthan Royals" },
+  { code: "GT", name: "Gujarat Titans" },
+  { code: "DC", name: "Delhi Capitals" },
+  { code: "PBKS", name: "Punjab Kings" },
+  { code: "LSG", name: "Lucknow Super Giants" },
+];
 export default function HomeLobby({ user, roomCode, onEnterAuction }) {
   const [roomTeams, setRoomTeams] = useState([]);
   const [loading, setLoading] = useState(true);
