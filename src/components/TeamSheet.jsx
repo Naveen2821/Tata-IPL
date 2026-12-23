@@ -71,6 +71,7 @@ export default function TeamSheet({
   const [step, setStep] = useState(1); // 1: Your Squad | 2: Improve It (Trades) | 3: Captain & Play
   const [activeCat, setActiveCat] = useState("OPENERS");
   const [seasonMode, setSeasonMode] = useState("SHORT");
+  const [captainId, setCaptainId] = useState("");
   const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState(false);
 
