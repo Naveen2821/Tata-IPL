@@ -294,6 +294,7 @@ export default function AuctionRoom({
   onPlaceBid,
   onFinalizeLot,
   onSkipToTeamSheet,
+  onUpdateRules,
 }) {
   const [secondsLeft, setSecondsLeft] = useState(rules.bidClock || 10);
   const [passed, setPassed] = useState(false);
@@ -736,7 +737,7 @@ export default function AuctionRoom({
                         key={sec}
                         type="button"
                         onClick={() => {
-                          rules.bidClock = sec;
+                          if (onUpdateRules) { onUpdateRules({ bidClock: sec }); } else { rules.bidClock = sec; }
                           setSecondsLeft(sec);
                         }}
                         className={`text-[10px] font-semibold px-2 py-0.5 rounded-full cursor-pointer transition ${
