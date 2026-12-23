@@ -731,7 +731,7 @@ export default function AuctionRoom({
                 </div>
                 {isHost && (
                   <div className="flex items-center gap-1 ml-1">
-                    {[10, 15, 20, 30].map((sec) => (
+                    {[5, 10, 15, 20, 30].map((sec) => (
                       <button
                         key={sec}
                         type="button"
