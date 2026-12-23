@@ -93,7 +93,7 @@ export default function TeamSheet({
   const myOverseas = mySquad.filter((p) => p.isOverseas).length;
   const remainingSlots = Math.max(0, maxSquad - mySquad.length);
 
-  // Trade window countdown timer (15–20 mins or whatever host chose)
+  // Trade window countdown timer (15â€“20 mins or whatever host chose)
   useEffect(() => {
     if (!tradeEndsAt) {
       setTradeSecondsLeft(0);
@@ -178,7 +178,7 @@ export default function TeamSheet({
     const text = strengthTable
       .map(
         (t, i) =>
-          `${i + 1}. ${t.code} (${t.strength}) — ${t.squad.length} players · ₹${t.purse.toFixed(
+          `${i + 1}. ${t.code} (${t.strength}) â€” ${t.squad.length} players Â· â‚¹${t.purse.toFixed(
             1
           )} Cr left`
       )
@@ -302,12 +302,12 @@ export default function TeamSheet({
                   COMPLETE YOUR SQUAD: {remainingSlots} MORE
                 </h2>
                 <p className="text-xs text-white/65 mt-0.5">
-                  ₹{myPurse.toFixed(2)} Cr left · Unsold players cost half their
+                  â‚¹{myPurse.toFixed(2)} Cr left Â· Unsold players cost half their
                   base price.
                 </p>
               </div>
               <span className="text-xs font-mono bg-white/10 px-3 py-1 rounded-full">
-                {mySquad.length}/{maxSquad} · OS {myOverseas}/{maxOverseas}
+                {mySquad.length}/{maxSquad} Â· OS {myOverseas}/{maxOverseas}
               </span>
             </div>
 
@@ -370,7 +370,7 @@ export default function TeamSheet({
                           {ovr}
                         </span>
                         <span className="font-mono font-bold text-emerald-400">
-                          ₹{halfPrice} Cr
+                          â‚¹{halfPrice} Cr
                         </span>
                         <button
                           disabled={blocked}
@@ -396,7 +396,7 @@ export default function TeamSheet({
               num: 2,
               title: "IMPROVE IT",
               sub: tradeOpen
-                ? `Trade open · ${formatMMSS(tradeSecondsLeft)}`
+                ? `Trade open Â· ${formatMMSS(tradeSecondsLeft)}`
                 : "Trades & unsold market",
             },
             { num: 3, title: "CAPTAIN & PLAY", sub: "Then the season starts" },
@@ -455,7 +455,7 @@ export default function TeamSheet({
                       .
                     </>
                   )}{" "}
-                  You spent ₹{totalSpent} Cr of ₹{rules?.purse ?? 90} Cr.
+                  You spent â‚¹{totalSpent} Cr of â‚¹{rules?.purse ?? 90} Cr.
                 </p>
               </div>
 
@@ -504,7 +504,7 @@ export default function TeamSheet({
                         </span>
                       </span>
                       <span className="font-mono font-bold text-emerald-400 shrink-0">
-                        ₹{Number(p.soldPrice || 0).toFixed(2)} Cr
+                        â‚¹{Number(p.soldPrice || 0).toFixed(2)} Cr
                       </span>
                     </div>
                   ))}
@@ -514,7 +514,7 @@ export default function TeamSheet({
           </section>
         )}
 
-        {/* STEP 2: IMPROVE IT — LIVE TRADE WINDOW (15–20 MIN TIMER) */}
+        {/* STEP 2: IMPROVE IT â€” LIVE TRADE WINDOW (15â€“20 MIN TIMER) */}
         {step === 2 && (
           <section className="liquid-card rounded-[28px] p-6 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
@@ -616,7 +616,7 @@ export default function TeamSheet({
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-white">You give ({selectedMyPlayers.length})</span>
                         <span className="text-[10px] text-white/55">
-                          {mySquad.length} players · ₹{Number(myTeam?.purse_remaining || 0).toFixed(2)} Cr left
+                          {mySquad.length} players Â· â‚¹{Number(myTeam?.purse_remaining || 0).toFixed(2)} Cr left
                         </span>
                       </div>
                       <div className="max-h-56 overflow-y-auto space-y-1 pr-1">
@@ -644,14 +644,14 @@ export default function TeamSheet({
                                 </span>
                               </div>
                               <span className="text-[10px] font-mono text-yellow-300 shrink-0">
-                                {p.rating || p.bat || ""} ₹{Number(p.price || 0).toFixed(1)}Cr
+                                {p.rating || p.bat || ""} â‚¹{Number(p.price || 0).toFixed(1)}Cr
                               </span>
                             </label>
                           );
                         })}
                       </div>
                       <label className="block pt-1 space-y-1">
-                        <span className="text-[10px] text-white/60">Add money (in lakhs, 100 = ₹1 Cr)</span>
+                        <span className="text-[10px] text-white/60">Add money (in lakhs, 100 = â‚¹1 Cr)</span>
                         <input
                           type="number"
                           min="0"
@@ -668,7 +668,7 @@ export default function TeamSheet({
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-white">You get from {targetTeamCode} ({selectedWantPlayers.length})</span>
                         <span className="text-[10px] text-white/55">
-                          {targetSquad.length} players · ₹{Number(targetTeam?.purse_remaining || 0).toFixed(2)} Cr left
+                          {targetSquad.length} players Â· â‚¹{Number(targetTeam?.purse_remaining || 0).toFixed(2)} Cr left
                         </span>
                       </div>
                       <div className="max-h-56 overflow-y-auto space-y-1 pr-1">
@@ -696,14 +696,14 @@ export default function TeamSheet({
                                 </span>
                               </div>
                               <span className="text-[10px] font-mono text-yellow-300 shrink-0">
-                                {p.rating || p.bat || ""} ₹{Number(p.price || 0).toFixed(1)}Cr
+                                {p.rating || p.bat || ""} â‚¹{Number(p.price || 0).toFixed(1)}Cr
                               </span>
                             </label>
                           );
                         })}
                       </div>
                       <label className="block pt-1 space-y-1">
-                        <span className="text-[10px] text-white/60">Ask for money (in lakhs, 100 = ₹1 Cr)</span>
+                        <span className="text-[10px] text-white/60">Ask for money (in lakhs, 100 = â‚¹1 Cr)</span>
                         <input
                           type="number"
                           min="0"
@@ -748,7 +748,7 @@ export default function TeamSheet({
                           <span className="text-yellow-300">{o.fromTeam}</span>{" "}
                           offers <b>{o.fromPlayer.name}</b>
                           {o.cashFromSender > 0
-                            ? ` + ₹${o.cashFromSender} Cr`
+                            ? ` + â‚¹${o.cashFromSender} Cr`
                             : ""}{" "}
                           for <b>{o.toPlayer.name}</b>
                         </p>
@@ -775,7 +775,7 @@ export default function TeamSheet({
                         className="bg-white/[0.04] border border-white/10 rounded-xl p-3 flex items-center justify-between gap-2"
                       >
                         <p className="truncate">
-                          <b>{o.fromPlayer.name}</b> →{" "}
+                          <b>{o.fromPlayer.name}</b> â†’{" "}
                           <span className="text-sky-300">{o.toTeam}</span> (
                           {o.toPlayer.name})
                         </p>
@@ -827,9 +827,85 @@ export default function TeamSheet({
           </section>
         )}
 
-        {/* STEP 3: CAPTAIN & PLAY */}
+                {/* STEP 3: CAPTAIN & PLAY */}
         {step === 3 && (
-          <section className="liquid-card rounded-[28px] p-6 space-y-5">
+          <section className="liquid-card rounded-[28px] p-6 grid lg:grid-cols-12 gap-6 items-start">
+            {/* Pick Your Captain Card */}
+            <div className="lg:col-span-5 bg-white/[0.04] border border-white/10 rounded-2xl p-4 space-y-3">
+              <div>
+                <h3 className="text-sm font-black uppercase tracking-wider text-yellow-400">
+                  Pick Your Captain
+                </h3>
+                <p className="text-[11px] text-white/60 mt-0.5">
+                  A good captain lifts the whole side a little, more in tight finishes and playoffs. The number is leadership.
+                </p>
+              </div>
+              {(() => {
+                const ranked = [...mySquad]
+                  .map((p) => {
+                    const base = Number(p.rating ?? p.bat ?? p.bowl ?? 70);
+                    const isKnown = /rohit|kohli|dhoni|samson|gaikwad|pandya|iyer|rahul|pant|gill|cummins|bumrah|rashid|jadeja|markram|kl/i.test(p.name || "");
+                    const lead = Math.min(99, Math.max(25, Math.round(isKnown ? base + 5 : base * 0.65)));
+                    return { ...p, lead, isKnown };
+                  })
+                  .sort((a, b) => b.lead - a.lead);
+                const top3 = ranked.slice(0, 3);
+                const selectedId = captainId || (top3[0] ? String(top3[0].id) : "");
+
+                return (
+                  <div className="space-y-2">
+                    {top3.map((p, idx) => {
+                      const active = String(p.id) === String(selectedId);
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => setCaptainId(String(p.id))}
+                          className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl border text-left transition cursor-pointer ${
+                            active
+                              ? "bg-yellow-500/20 border-yellow-400 text-white"
+                              : "bg-black/30 border-white/10 text-white/80 hover:border-white/25"
+                          }`}
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <span className="text-base font-black text-yellow-300 w-7 text-center">
+                              {p.lead}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="text-xs font-black uppercase truncate">{p.name}</p>
+                              <p className="text-[10px] text-white/55">
+                                {p.isKnown ? "Proven captain" : "Leadership"}
+                              </p>
+                            </div>
+                          </div>
+                          {idx === 0 && (
+                            <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded bg-yellow-400 text-black shrink-0">
+                              BEST
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                    <div className="pt-1">
+                      <select
+                        value={selectedId}
+                        onChange={(e) => setCaptainId(e.target.value)}
+                        className="w-full bg-[#1c1c1e] border border-white/15 rounded-xl px-3 py-2 text-xs outline-none"
+                      >
+                        <option value="">Someone else from your squad...</option>
+                        {ranked.map((p) => (
+                          <option key={p.id} value={String(p.id)}>
+                            {p.name} ({p.lead} leadership)
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+
+            <div className="lg:col-span-7 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-xl font-black tracking-tight">
@@ -875,7 +951,7 @@ export default function TeamSheet({
                           : "liquid-pill text-white"
                       }`}
                     >
-                      {myReady ? "READY ✓" : "I'M READY"}
+                      {myReady ? "READY âœ“" : "I'M READY"}
                     </button>
                     <span className="text-xs text-white/70 font-semibold">
                       {readyCount}/{humanTeams.length || 1} Ready
@@ -907,6 +983,7 @@ export default function TeamSheet({
               >
                 Back
               </button>
+            </div>
             </div>
           </section>
         )}
@@ -998,7 +1075,7 @@ export default function TeamSheet({
                       <span className="font-semibold truncate">{p.name}</span>
                     </div>
                     <span className="font-mono font-bold text-yellow-300 shrink-0">
-                      ₹{p.soldPrice.toFixed(2)} Cr
+                      â‚¹{p.soldPrice.toFixed(2)} Cr
                     </span>
                   </div>
                 ))}
@@ -1031,7 +1108,7 @@ export default function TeamSheet({
                     </span>
                   </div>
                   <span className="text-[10px] font-mono text-white/70">
-                    {t.squad.length} pl · ₹{t.purse.toFixed(1)} Cr
+                    {t.squad.length} pl Â· â‚¹{t.purse.toFixed(1)} Cr
                   </span>
                 </div>
 
@@ -1051,7 +1128,7 @@ export default function TeamSheet({
                           )}
                         </span>
                         <span className="font-mono text-emerald-300 shrink-0">
-                          {p.role} · ₹{Number(p.soldPrice || 0).toFixed(1)}Cr
+                          {p.role} Â· â‚¹{Number(p.soldPrice || 0).toFixed(1)}Cr
                         </span>
                       </div>
                     ))}
